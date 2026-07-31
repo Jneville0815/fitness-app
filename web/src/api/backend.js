@@ -1,10 +1,12 @@
 import axios from 'axios'
 
-const localTesting = false
-
+// Set REACT_APP_BACKEND_URL to point the app at a different API — a local
+// `go run` on :2000, the backend Service inside the cluster, or a deployed
+// gateway. Defaults to local so `npm start` works with no configuration,
+// which replaces the old hardcoded URL and `localTesting` boolean.
 export const backend_url =
-    'https://ogby0w3cuj.execute-api.us-east-1.amazonaws.com/production/api'
+    process.env.REACT_APP_BACKEND_URL || 'http://localhost:2000/api'
 
 export default axios.create({
-    baseURL: localTesting ? 'http://localhost:2000/api' : backend_url,
+    baseURL: backend_url,
 })

@@ -1,0 +1,119 @@
+# Default values for backend.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+replicaCount: 1
+
+image:
+  repository: jimmyneville/backend
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "0.0.2"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: false
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+service:
+  type: ClusterIP
+  port: 9991
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+  #  - secretName: chart-example-tls
+  #    hosts:
+  #      - chart-example.local
+
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Non-secret application config, rendered as plain env vars.
+config:
+  SERVER_HOST: "0.0.0.0"
+  SERVER_PORT: "9991"
+  SERVER_READ_TIMEOUT: "60"
+  JWT_SECRET_KEY_EXPIRE_MINUTES_COUNT: "15"
+  JWT_REFRESH_KEY_EXPIRE_HOURS_COUNT: "720"
+  DB_HOST: "mysql"
+  DB_PORT: "3306"
+  DB_USER: "root"
+  DB_NAME: "test?parseTime=true"
+  DB_MAX_CONNECTIONS: "100"
+  DB_MAX_IDLE_CONNECTIONS: "10"
+  DB_MAX_LIFETIME_CONNECTIONS: "2"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_DB_NUMBER: "0"
+  STAGE_STATUS: "prod"
+
+# Rendered into a Secret and read via secretKeyRef — never committed with
+# values. Supply at install time:
+#   --set secrets.JWT_SECRET_KEY="$(openssl rand -base64 32)"
+# Rendering fails if any is empty, rather than deploying with a blank signing
+# key. REDIS_PASSWORD may legitimately be empty for an unauthenticated Redis —
+# set it to a single space if so, or use existingSecret.
+secrets:
+  JWT_SECRET_KEY: ""
+  JWT_REFRESH_KEY: ""
+  DB_PASSWORD: ""
+  REDIS_PASSWORD: ""
+
+# Point at a Secret you manage yourself; no Secret is then created here.
+# It must carry one key per name in `secrets` above.
+existingSecret: ""
